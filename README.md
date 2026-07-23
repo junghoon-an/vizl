@@ -53,6 +53,20 @@ the matplotlib `Axes` it drew on, so charts can be customized or combined.
 | `scatter(data, x=None, y=None, ...)` | index vs. values | requires `x`, `y` |
 | `box(data, columns=None, ...)` | single box | box per column |
 
+## Project structure
+
+```
+vizl/
+├── src/
+│   └── vizl/
+│       ├── __init__.py   # public API (re-exports from core)
+│       └── core.py       # chart implementations + .vizl accessor
+├── tests/
+├── README.md
+├── pyproject.toml
+└── LICENSE
+```
+
 ## Development
 
 ```bash

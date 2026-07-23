@@ -1,0 +1,9 @@
+"""vizl: a minimal visualization library for pandas Series and DataFrames.
+
+The public API is re-exported from :mod:`vizl.core`. Importing this package
+also registers the ``.vizl`` pandas accessor (``df.vizl.line()``).
+"""
+
+from .core import __version__, bar, box, hist, line, scatter
+
+__all__ = ["line", "bar", "hist", "scatter", "box", "__version__"]
