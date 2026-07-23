@@ -2,9 +2,9 @@
 
 MSDS-610-01 Visualization Library
 
-A lightweight visualization library for **pandas Series and DataFrames only**.
-`vizl` draws charts directly from pandas objects with matplotlib as its
-rendering backend, using a colorblind-safe default palette.
+A minimal (<200 line) visualization library for **pandas Series and DataFrames
+only**. `vizl` draws charts directly from pandas objects with matplotlib as its
+backend, using a colorblind-safe default palette.
 
 ## Install
 
@@ -27,7 +27,6 @@ df = pd.DataFrame({
 vizl.line(df, x="month", y=["revenue", "cost"], title="Revenue vs. Cost")
 vizl.bar(df, x="month", y="revenue")
 vizl.scatter(df, x="revenue", y="cost")
-vizl.heatmap(df)
 
 s = df["revenue"]
 vizl.hist(s, bins=10)
@@ -41,20 +40,18 @@ df.vizl.line(x="month", y="revenue")
 s.vizl.hist()
 ```
 
-Every function validates that its input is a pandas `Series` or `DataFrame`
-and returns the matplotlib `Axes` it drew on, so charts can be further
-customized or combined into subplots.
+Every function validates its input is a pandas `Series`/`DataFrame` and returns
+the matplotlib `Axes` it drew on, so charts can be customized or combined.
 
 ## Functions
 
 | Function | Series | DataFrame |
 |---|---|---|
 | `line(data, x=None, y=None, ...)` | index vs. values | line per column in `y` |
-| `bar(data, x=None, y=None, ...)` | bar per index label | bars for column(s) in `y` |
+| `bar(data, x=None, y=None, ...)` | bar per index label | grouped bars for `y` |
 | `hist(data, column=None, bins=30, ...)` | histogram of values | histogram of `column`(s) |
-| `scatter(data, x=None, y=None, hue=None, ...)` | index vs. values | requires `x`, `y`; optional `hue` |
+| `scatter(data, x=None, y=None, ...)` | index vs. values | requires `x`, `y` |
 | `box(data, columns=None, ...)` | single box | box per column |
-| `heatmap(data, ...)` | not supported | correlation heatmap |
 
 ## Development
 

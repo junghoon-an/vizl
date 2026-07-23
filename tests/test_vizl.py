@@ -25,18 +25,15 @@ def test_rejects_non_pandas_input(func):
 
 
 def test_line_on_series():
-    ax = vizl.line(SERIES)
-    assert isinstance(ax, matplotlib.axes.Axes)
+    assert isinstance(vizl.line(SERIES), matplotlib.axes.Axes)
 
 
 def test_bar_on_dataframe():
-    ax = vizl.bar(FRAME, x="category", y="score")
-    assert isinstance(ax, matplotlib.axes.Axes)
+    assert isinstance(vizl.bar(FRAME, x="category", y="score"), matplotlib.axes.Axes)
 
 
 def test_hist_on_series():
-    ax = vizl.hist(SERIES, bins=5)
-    assert isinstance(ax, matplotlib.axes.Axes)
+    assert isinstance(vizl.hist(SERIES, bins=5), matplotlib.axes.Axes)
 
 
 def test_scatter_requires_x_and_y_for_dataframe():
@@ -45,30 +42,16 @@ def test_scatter_requires_x_and_y_for_dataframe():
 
 
 def test_scatter_on_dataframe():
-    ax = vizl.scatter(FRAME, x="score", y="count")
-    assert isinstance(ax, matplotlib.axes.Axes)
+    assert isinstance(vizl.scatter(FRAME, x="score", y="count"), matplotlib.axes.Axes)
 
 
 def test_box_on_dataframe():
-    ax = vizl.box(FRAME, columns=["score", "count"])
-    assert isinstance(ax, matplotlib.axes.Axes)
-
-
-def test_heatmap_on_dataframe():
-    ax = vizl.heatmap(FRAME)
-    assert isinstance(ax, matplotlib.axes.Axes)
-
-
-def test_heatmap_rejects_series():
-    with pytest.raises(ValueError):
-        vizl.heatmap(SERIES)
+    assert isinstance(vizl.box(FRAME, columns=["score", "count"]), matplotlib.axes.Axes)
 
 
 def test_dataframe_accessor():
-    ax = FRAME.vizl.bar(x="category", y="score")
-    assert isinstance(ax, matplotlib.axes.Axes)
+    assert isinstance(FRAME.vizl.bar(x="category", y="score"), matplotlib.axes.Axes)
 
 
 def test_series_accessor():
-    ax = SERIES.vizl.line()
-    assert isinstance(ax, matplotlib.axes.Axes)
+    assert isinstance(SERIES.vizl.line(), matplotlib.axes.Axes)
