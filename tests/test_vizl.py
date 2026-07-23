@@ -29,11 +29,13 @@ def test_line_on_series():
 
 
 def test_bar_on_dataframe():
-    assert isinstance(vizl.bar(FRAME, x="category", y="score"), matplotlib.axes.Axes)
+    assert isinstance(
+        vizl.bar(FRAME, vizl.PlotSpec(x="category", y="score")), matplotlib.axes.Axes
+    )
 
 
 def test_hist_on_series():
-    assert isinstance(vizl.hist(SERIES, bins=5), matplotlib.axes.Axes)
+    assert isinstance(vizl.hist(SERIES, vizl.PlotSpec(bins=5)), matplotlib.axes.Axes)
 
 
 def test_scatter_requires_x_and_y_for_dataframe():
@@ -42,15 +44,21 @@ def test_scatter_requires_x_and_y_for_dataframe():
 
 
 def test_scatter_on_dataframe():
-    assert isinstance(vizl.scatter(FRAME, x="score", y="count"), matplotlib.axes.Axes)
+    assert isinstance(
+        vizl.scatter(FRAME, vizl.PlotSpec(x="score", y="count")), matplotlib.axes.Axes
+    )
 
 
 def test_box_on_dataframe():
-    assert isinstance(vizl.box(FRAME, columns=["score", "count"]), matplotlib.axes.Axes)
+    assert isinstance(
+        vizl.box(FRAME, vizl.PlotSpec(columns=["score", "count"])), matplotlib.axes.Axes
+    )
 
 
 def test_dataframe_accessor():
-    assert isinstance(FRAME.vizl.bar(x="category", y="score"), matplotlib.axes.Axes)
+    assert isinstance(
+        FRAME.vizl.bar(vizl.PlotSpec(x="category", y="score")), matplotlib.axes.Axes
+    )
 
 
 def test_series_accessor():

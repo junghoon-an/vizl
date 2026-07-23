@@ -4,6 +4,6 @@ The public API is re-exported from :mod:`vizl.core`. Importing this package
 also registers the ``.vizl`` pandas accessor (``df.vizl.line()``).
 """
 
-from .core import __version__, bar, box, hist, line, scatter
+from .core import PlotSpec, __version__, bar, box, hist, line, scatter
 
-__all__ = ["line", "bar", "hist", "scatter", "box", "__version__"]
+__all__ = ["line", "bar", "hist", "scatter", "box", "PlotSpec", "__version__"]
