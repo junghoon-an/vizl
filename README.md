@@ -80,23 +80,85 @@ vizl/
 └── LICENSE
 ```
 
-## Sample data
+## Run it on the example dataset
 
-`data/sample_timeseries.csv` is a 40-row dataset that loads with
-`pandas.read_csv` and plots directly:
+The repo ships `data/sample_timeseries.csv` — a 40-row dataset that loads with
+`pandas.read_csv` and plots directly. It has a string `date` column, an integer
+`day`, and numeric series `revenue`, `cost`, `profit`, and `units`, including a
+couple of `NaN` gaps, a zero, and negative values so the charts are exercised on
+realistic edges.
+
+**One important thing to know:** every `vizl` function *draws on* and *returns* a
+matplotlib `Axes` — it does **not** call `plt.show()` or save anything for you.
+That's deliberate (it lets you compose or restyle charts), but it means you have
+to display or save the figure yourself, or running the code appears to do
+nothing.
+
+### 1. Install
+
+```bash
+pip install -e .
+```
+
+### 2. Save the whole script below as `run_example.py`
 
 ```python
 import pandas as pd
+import matplotlib.pyplot as plt
+
 import vizl
 from vizl import PlotSpec
 
+# Load the shipped dataset (run from the repo root, or use an absolute path).
 df = pd.read_csv("data/sample_timeseries.csv")
-vizl.line(df, PlotSpec(x="date", y=["revenue", "cost", "profit"], title="Sample"))
+
+# Each call returns the Axes it drew on; grab the parent Figure to save it.
+line = vizl.line(df, PlotSpec(x="date", y=["revenue", "cost", "profit"],
+                              title="Revenue, cost & profit"))
+bar = vizl.bar(df, PlotSpec(x="date", y=["revenue", "cost"], title="Revenue vs. cost"))
+scat = vizl.scatter(df, PlotSpec(x="revenue", y="cost", title="Revenue vs. cost"))
+hist = vizl.hist(df, PlotSpec(column=["revenue", "profit"], bins=12, title="Distributions"))
+box = vizl.box(df, PlotSpec(columns=["revenue", "cost", "profit", "units"], title="Spread"))
+
+for ax in (line, bar, scat, hist, box):
+    ax.figure.tight_layout()
+
+plt.show()          # opens the figures in an interactive window
 ```
 
-It has a string `date` column, an integer `day`, and numeric series
-`revenue`, `cost`, `profit`, and `units` — including a couple of `NaN` gaps,
-a zero, and negative values so the charts are exercised on realistic edges.
+### 3. Run it
+
+```bash
+python run_example.py
+```
+
+If you have a GUI backend, five chart windows open. In a **headless** environment
+(a server, CI, or a plain SSH session) there's no display, so either save the
+figures to files instead of calling `plt.show()`:
+
+```python
+line.figure.savefig("line.png", dpi=120)   # in place of / in addition to plt.show()
+```
+
+…or force a non-interactive backend at the very top of the script, before
+importing `vizl` or `pyplot`:
+
+```python
+import matplotlib
+matplotlib.use("Agg")   # renders to files only; no window
+```
+
+### Using the pandas accessor instead
+
+The same charts are reachable directly off any DataFrame/Series once `vizl` is
+imported:
+
+```python
+import vizl  # registers the .vizl accessor
+
+df.vizl.line(PlotSpec(x="date", y="revenue"))
+df["revenue"].vizl.hist(PlotSpec(bins=12))
+```
 
 ## Development
 
