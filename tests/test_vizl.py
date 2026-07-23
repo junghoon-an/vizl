@@ -1,0 +1,57 @@
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.axes
+import pandas as pd
+import pytest
+
+import vizl
+
+SERIES = pd.Series([1, 3, 2, 5, 4], name="value")
+FRAME = pd.DataFrame(
+    {
+        "category": ["a", "b", "c", "d"],
+        "score": [10, 20, 15, 25],
+        "count": [3, 7, 2, 9],
+    }
+)
+
+
+@pytest.mark.parametrize("func", [vizl.line, vizl.bar, vizl.hist, vizl.scatter, vizl.box])
+def test_rejects_non_pandas_input(func):
+    with pytest.raises(TypeError):
+        func([1, 2, 3])
+
+
+def test_line_on_series():
+    assert isinstance(vizl.line(SERIES), matplotlib.axes.Axes)
+
+
+def test_bar_on_dataframe():
+    assert isinstance(vizl.bar(FRAME, x="category", y="score"), matplotlib.axes.Axes)
+
+
+def test_hist_on_series():
+    assert isinstance(vizl.hist(SERIES, bins=5), matplotlib.axes.Axes)
+
+
+def test_scatter_requires_x_and_y_for_dataframe():
+    with pytest.raises(ValueError):
+        vizl.scatter(FRAME)
+
+
+def test_scatter_on_dataframe():
+    assert isinstance(vizl.scatter(FRAME, x="score", y="count"), matplotlib.axes.Axes)
+
+
+def test_box_on_dataframe():
+    assert isinstance(vizl.box(FRAME, columns=["score", "count"]), matplotlib.axes.Axes)
+
+
+def test_dataframe_accessor():
+    assert isinstance(FRAME.vizl.bar(x="category", y="score"), matplotlib.axes.Axes)
+
+
+def test_series_accessor():
+    assert isinstance(SERIES.vizl.line(), matplotlib.axes.Axes)
