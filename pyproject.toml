@@ -33,4 +33,5 @@ Homepage = "https://github.com/junghoon-an/vizl"
 Repository = "https://github.com/junghoon-an/vizl"
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["vizl*"]

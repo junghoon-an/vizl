@@ -1,16 +1,15 @@
-"""vizl: a minimal visualization library for pandas Series and DataFrames.
+"""Core chart implementations for vizl.
 
 Every function accepts only a pandas ``Series`` or ``DataFrame``, draws with
 matplotlib using a colorblind-safe palette, and returns the matplotlib
-``Axes`` so charts can be customized further. Charts are also available as a
-``.vizl`` pandas accessor, e.g. ``df.vizl.line()`` or ``s.vizl.hist()``.
+``Axes`` so charts can be customized further. Importing this module also
+registers the ``.vizl`` pandas accessor, e.g. ``df.vizl.line()``.
 """
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
 __version__ = "0.1.0"
-__all__ = ["line", "bar", "hist", "scatter", "box"]
 
 # Colorblind-safe categorical palette (fixed hue order).
 PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
