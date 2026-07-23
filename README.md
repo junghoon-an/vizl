@@ -160,6 +160,44 @@ df.vizl.line(PlotSpec(x="date", y="revenue"))
 df["revenue"].vizl.hist(PlotSpec(bins=12))
 ```
 
+## Interactive dashboard
+
+`vizl.dashboard(df)` opens a matplotlib window where you can change the
+visualization live — no code edits required:
+
+- a **radio** selects the chart type (line / bar / hist / scatter / box);
+- **checkboxes** toggle which numeric series are drawn;
+- a **slider** sets the histogram bin count.
+
+Every change redraws through the same styled `vizl` functions.
+
+```python
+import pandas as pd
+import vizl
+
+df = pd.read_csv("data/sample_timeseries.csv")
+vizl.dashboard(df).show()   # opens the interactive window
+```
+
+Or launch it straight from the shipped dataset:
+
+```bash
+python -m vizl.dashboard data/sample_timeseries.csv
+```
+
+The dashboard needs an interactive matplotlib backend (the default on a
+desktop). In a headless environment you can still build it and drive it
+programmatically — `d = vizl.dashboard(df); d._on_kind("bar")` — then
+`d.fig.savefig(...)`.
+
+## Styling
+
+Charts follow the SIEI data-visualization style guide: a colorblind-friendly
+categorical palette, faint horizontal reference lines, no boxed border,
+tick marks removed, thousands-separated y-axis labels, and a left-aligned
+bold takeaway title. The functions return the `Axes`, so you can still layer
+your own matplotlib styling on top.
+
 ## Development
 
 ```bash
