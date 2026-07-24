@@ -2,8 +2,9 @@
 
 Every function accepts only a pandas ``Series`` or ``DataFrame`` plus an
 optional :class:`PlotSpec` bundling axis mapping and presentation options.
-Charts are drawn with matplotlib using a colorblind-safe palette, and the
-matplotlib ``Axes`` is returned so charts can be customized further.
+Charts are drawn with matplotlib using the colorblind-friendly SIEI palette
+and a minimal, style-guide-inspired look, and the matplotlib ``Axes`` is
+returned so charts can be customized further.
 Importing this module also registers the ``.vizl`` pandas accessor, e.g.
 ``df.vizl.line()``.
 """
@@ -15,12 +16,20 @@ from typing import Any, Optional
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.ticker import StrMethodFormatter
 
 __version__ = "0.1.0"
 
-# Colorblind-safe categorical palette (fixed hue order).
-PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
-           "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
+# SIEI recommended categorical palette (fixed hue order): denim, burnt
+# sienna, scooter, golden sand, moody blue, genoa, old rose, light blue.
+PALETTE = ["#2057a7", "#e07653", "#1e87a5", "#f2bc40",
+           "#8980cb", "#287c6f", "#c43d4d", "#a7c6ed"]
+
+# Subtle structural tones from the style guide.
+_GRID = "#d3d3d3"       # barely-visible reference lines
+_AXIS = "#c9c9c4"       # light gray spines
+_TICK = "#7a7873"       # muted tick labels
+_INK = "#212721"        # rich black for titles / emphasis
 
 
 @dataclass
@@ -70,13 +79,20 @@ def _columns(df, cols):
 
 
 def _style(ax, title):
+    # Style-guide chrome: no boxed border, faint horizontal reference lines,
+    # tick marks removed, thousands-separated y labels, left-aligned takeaway
+    # title. Applied uniformly so every chart type reads as one system.
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.grid(True, color="#e1e0d9", linewidth=0.8)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(_AXIS)
+    ax.grid(True, axis="y", color=_GRID, linewidth=0.5)
     ax.set_axisbelow(True)
-    ax.tick_params(colors="#898781", labelcolor="#898781")
+    ax.tick_params(colors=_TICK, labelcolor=_TICK, length=0)
+    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
     if title:
-        ax.set_title(title)
+        ax.set_title(title, loc="left", fontsize=13, fontweight="bold",
+                     color=_INK, pad=12)
     return ax
 
 
@@ -90,14 +106,15 @@ def line(data, spec=None, **kwargs):
     spec = spec or PlotSpec()
     ax = _axes(spec.ax)
     if isinstance(data, pd.Series):
-        ax.plot(data.index, data.values, color=PALETTE[0], linewidth=2, **kwargs)
+        ax.plot(data.index, data.values, color=PALETTE[0], linewidth=2,
+                solid_capstyle="round", **kwargs)
         ax.set_ylabel(data.name or "value")
     else:
         cols = _columns(data, spec.y)
         xv = data[spec.x] if spec.x is not None else data.index
         for i, c in enumerate(cols):
             ax.plot(xv, data[c], label=c, color=PALETTE[i % len(PALETTE)],
-                    linewidth=2, **kwargs)
+                    linewidth=2, solid_capstyle="round", **kwargs)
         ax.legend(frameon=False) if len(cols) > 1 else ax.set_ylabel(cols[0])
         if spec.x is not None:
             ax.set_xlabel(spec.x)
@@ -110,7 +127,8 @@ def bar(data, spec=None, **kwargs):
     spec = spec or PlotSpec()
     ax = _axes(spec.ax)
     if isinstance(data, pd.Series):
-        ax.bar(data.index.astype(str), data.values, color=PALETTE[0], **kwargs)
+        ax.bar(data.index.astype(str), data.values, color=PALETTE[0],
+               edgecolor="white", linewidth=0.6, **kwargs)
         ax.set_ylabel(data.name or "value")
     else:
         cols = _columns(data, spec.y)
@@ -120,7 +138,8 @@ def bar(data, spec=None, **kwargs):
         for i, c in enumerate(cols):
             offs = [p + (i - (n - 1) / 2) * width for p in pos]
             ax.bar(offs, data[c], width=width, label=c,
-                   color=PALETTE[i % len(PALETTE)], **kwargs)
+                   color=PALETTE[i % len(PALETTE)],
+                   edgecolor="white", linewidth=0.6, **kwargs)
         ax.set_xticks(list(pos))
         ax.set_xticklabels(labels, rotation=45 if len(labels) > 6 else 0,
                            ha="right" if len(labels) > 6 else "center")
@@ -155,12 +174,14 @@ def scatter(data, spec=None, **kwargs):
     spec = spec or PlotSpec()
     ax = _axes(spec.ax)
     if isinstance(data, pd.Series):
-        ax.scatter(data.index, data.values, color=PALETTE[0], s=40, **kwargs)
+        ax.scatter(data.index, data.values, color=PALETTE[0], s=40,
+                   edgecolors="white", linewidths=0.5, **kwargs)
         ax.set_ylabel(data.name or "value")
     else:
         if spec.x is None or spec.y is None:
             raise ValueError("scatter on a DataFrame requires both x and y")
-        ax.scatter(data[spec.x], data[spec.y], color=PALETTE[0], s=40, **kwargs)
+        ax.scatter(data[spec.x], data[spec.y], color=PALETTE[0], s=40,
+                   edgecolors="white", linewidths=0.5, **kwargs)
         ax.set_xlabel(spec.x)
         ax.set_ylabel(spec.y)
     return _style(ax, spec.title)
@@ -182,6 +203,11 @@ def box(data, spec=None, **kwargs):
     for i, patch in enumerate(bp["boxes"]):
         patch.set_facecolor(PALETTE[i % len(PALETTE)])
         patch.set_alpha(0.7)
+        patch.set_edgecolor(_AXIS)
+    for med in bp["medians"]:
+        med.set(color=_INK, linewidth=1.2)
+    for part in bp["whiskers"] + bp["caps"]:
+        part.set_color(_AXIS)
     return _style(ax, spec.title)
 
 
